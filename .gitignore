@@ -1,0 +1,15 @@
+﻿# Environments & Secrets
+.env
+auth_state.json
+venv/
+.venv/
+
+# Python & Pytest caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local test artifacts
+reports/
+screenshots/
+.DS_Store
