@@ -1,15 +1,20 @@
 ﻿import os
+from urllib.parse import urlparse
 from dotenv import load_dotenv
 
 load_dotenv()
 
 
 def _clean_url(val: str, default: str) -> str:
-    cleaned = (val or "").strip().rstrip("/")
+    cleaned = (val or "").strip().strip("'\"").rstrip("/")
     if not cleaned:
         return default
     if not cleaned.startswith(("http://", "https://")):
         cleaned = f"https://{cleaned}"
+    parsed = urlparse(cleaned)
+    # Fall back to verified production URL if secret contains invalid characters or lacks a valid domain
+    if not parsed.netloc or "." not in parsed.netloc or any(c in parsed.netloc for c in " \t\n\r*<>\"'"):
+        return default
     return cleaned
 
 
