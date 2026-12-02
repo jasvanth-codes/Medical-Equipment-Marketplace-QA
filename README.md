@@ -22,7 +22,7 @@ End-to-end UI, REST API, Security, Performance, and Responsive QA automation fra
 | \	ests/test_checkout_orders_admin.py\ | Route guard enforcement across \/checkout\, \/orders\, \/orders/:id/track\, and \/admin/*\ | 7 Passed |
 | \	ests/test_products.py\ & \	est_product_details.py\ | 22-product catalog audit, async image verification, category/sort filters, search edge cases | 9 Passed |
 | \	ests/test_cart.py\ & \	est_wishlist.py\ | Cart item addition, persistence, removal, and conditional wishlist feature detection | 1 Passed, 1 Skipped |
-| \	ests/test_security.py\ | Admin/User API auth enforcement, forged JWT rejection (ā\), reflected XSS sanitization | 4 Passed |
+| \	ests/test_security.py\ | Admin/User API auth enforcement, forged JWT rejection (\401\), reflected XSS sanitization | 4 Passed |
 | \	ests/test_responsive.py\ | Zero horizontal overflow audit across Desktop, Laptop, Tablet, Mobile, and Small Mobile | 5 Passed |
 | \	ests/test_performance.py\ | Frontend page load and REST API response time thresholds | 1 Passed |
 
@@ -32,10 +32,10 @@ End-to-end UI, REST API, Security, Performance, and Responsive QA automation fra
 
 | Defect ID | Severity | Layer / Component | Root Cause & Resolution |
 | :--- | :--- | :--- | :--- |
-| **DEF-001** | Critical | \ackend/routes/adminRoutes.js\ | \/api/admin/dashboard\ and \/api/admin/users\ lacked authentication middleware; patched with \protect, admin\ (ā\ enforced). |
-| **DEF-002** | High | \ackend/routes/userRoutes.js\, \cartRoutes.js\, \wishlistRoutes.js\ | User profile, cart, and wishlist endpoints were publicly accessible; patched with \protect\ middleware (ā\ enforced). |
+| **DEF-001** | Critical | \ackend/routes/adminRoutes.js\ | \/api/admin/dashboard\ and \/api/admin/users\ lacked authentication middleware; patched with \protect, admin\ (\401\ enforced). |
+| **DEF-002** | High | \ackend/routes/userRoutes.js\, \cartRoutes.js\, \wishlistRoutes.js\ | User profile, cart, and wishlist endpoints were publicly accessible; patched with \protect\ middleware (\401\ enforced). |
 | **DEF-003** | High | \rontend/src/App.jsx\ | Protected customer and admin views lacked route guards; wrapped routes in \<ProtectedRoute>\ and \<AdminRoute>\ components. |
-| **DEF-004** | High | Production Environment (\uthMiddleware.js\) | Missing \JWT_SECRET\ in Render caused forged tokens to return HTTP ŀ\; configured \JWT_SECRET\ to return ā Invalid or expired token\. |
+| **DEF-004** | High | Production Environment (\uthMiddleware.js\) | Missing \JWT_SECRET\ in Render caused forged tokens to return HTTP \500\; configured \JWT_SECRET\ to return \401 Invalid or expired token\. |
 | **DEF-005** | Medium | \	ests/test_smoke.py\ & \	ests/test_products.py\ | Synchronous image assertions ran before async browser image decoding finished; updated audit to await \load\/\error\ events. |
 | **DEF-006** | Low | \	ests/test_checkout_orders_admin.py\ | Test probed \/track-order\ instead of \/orders/:id/track\; aligned route path with \App.jsx\. |
 
@@ -43,7 +43,7 @@ End-to-end UI, REST API, Security, Performance, and Responsive QA automation fra
 
 ## Local Setup & Execution
 
-\\powershell
+\\\powershell
 git clone https://github.com/jasvanth-codes/Medical-Equipment-Marketplace-QA.git
 cd Medical-Equipment-Marketplace-QA
 python -m venv venv
@@ -51,4 +51,4 @@ python -m venv venv
 pip install -r requirements.txt
 playwright install chromium
 pytest --browser chromium --html=reports/FINAL_VERIFIED_REPORT.html --self-contained-html
-\
+\\\
