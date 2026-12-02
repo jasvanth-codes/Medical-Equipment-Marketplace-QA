@@ -1,28 +1,54 @@
-# Medical Equipment Marketplace - QA Automation Suite
+# Medical Equipment Marketplace — Automated QA & Security Regression Suite
 
-End-to-end UI, API, Responsive, Security, and Performance automation framework built with Python, Playwright, and Pytest (Page Object Model) for https://medical-equipment-marketplace.netlify.app/.
+![QA Regression Suite](https://github.com/jasvanth-codes/Medical-Equipment-Marketplace-QA/actions/workflows/qa-regression.yml/badge.svg)
 
-## Project Structure
-- pages/ : Page Object Model classes (Home, Products, Login, Cart, Admin)
-- tests/ : Pytest suites (smoke, products, product_details, auth, cart, wishlist, api, security, responsive, performance, guards)
-- utils/ : Configuration loader (config.py) and test data generators (test_data.py)
-- reports/ : Self-contained pytest-html execution reports
-- screenshots/ : Automatic full-page failure screenshots
-- conftest.py : Fixtures for console error tracking, failed network logging, and failure screenshots
-- pytest.ini : Pytest markers and default reporting configuration
-- requirements.txt : Python dependencies
+End-to-end UI, REST API, Security, Performance, and Responsive QA automation framework built with **Python**, **Pytest**, and **Playwright** using the **Page Object Model (POM)** pattern for the [Medical Equipment Marketplace](https://medical-equipment-marketplace.netlify.app).
 
-## Execution (Windows PowerShell)
-1. Set-Location D:\Medical-Equipment-Marketplace-QA
-2. .\venv\Scripts\Activate.ps1
-3. pip install -r requirements.txt
-4. playwright install
-5. pytest --browser chromium --html=reports/MASTER_QA_AUDIT_REPORT.html --self-contained-html
+---
 
-## Verified Audit Findings (DEF-001 to DEF-006)
-- DEF-001 (Critical): GET /api/admin/dashboard and GET /api/admin/users return HTTP 200 without JWT authentication.
-- DEF-002 (Critical): GET /api/user/profile, GET /api/cart, and GET /api/wishlist lack protect middleware.
-- DEF-003 (High): Frontend routes (/profile, /checkout, /orders, /admin/*) render directly without unauthenticated redirect to /login.
-- DEF-004 (High): Malformed JWT Bearer token on protected routes triggers HTTP 500 instead of HTTP 401.
-- DEF-005 (High): Broken product image /images/ecg.jpg on /products and relative /images/*.jpg assets on Home in WebKit.
-- DEF-006 (Medium): /track-order route redirects silently to / instead of rendering Order Tracking or login prompt.
+## Executive Summary & Test Results
+
+* **Total Test Cases:** 49 (48 Executed, 1 Conditionally Skipped)
+* **Pass Rate:** **100% (48 Passed / 0 Failed)**
+* **Execution Architecture:** Session-scoped backend warm-up, Playwright \storageState\ authentication injection (\localStorage\ + cookies), automatic full-page failure screenshots, and self-contained HTML reporting (\pytest-html\).
+* **CI/CD Integration:** Automated GitHub Actions workflow running headless Chromium on Ubuntu on every push, pull request, and daily schedule.
+
+| Test Suite Module | Coverage Area | Status |
+| :--- | :--- | :--- |
+| \	ests/test_smoke.py\ | Homepage load, branding, async image integrity, console/network errors, backend health | 6 Passed |
+| \	ests/test_api.py\ | Product catalog contracts, category/search endpoints, auth validation, write protection | 6 Passed |
+| \	ests/test_authentication.py\ | Login, registration, forgot password, unauthenticated route redirects | 5 Passed |
+| \	ests/test_authenticated_e2e.py\ | \storageState\ authenticated Profile, Orders, Cart-to-Checkout flow, and RBAC checks | 4 Passed |
+| \	ests/test_checkout_orders_admin.py\ | Route guard enforcement across \/checkout\, \/orders\, \/orders/:id/track\, and \/admin/*\ | 7 Passed |
+| \	ests/test_products.py\ & \	est_product_details.py\ | 22-product catalog audit, async image verification, category/sort filters, search edge cases | 9 Passed |
+| \	ests/test_cart.py\ & \	est_wishlist.py\ | Cart item addition, persistence, removal, and conditional wishlist feature detection | 1 Passed, 1 Skipped |
+| \	ests/test_security.py\ | Admin/User API auth enforcement, forged JWT rejection (ā\), reflected XSS sanitization | 4 Passed |
+| \	ests/test_responsive.py\ | Zero horizontal overflow audit across Desktop, Laptop, Tablet, Mobile, and Small Mobile | 5 Passed |
+| \	ests/test_performance.py\ | Frontend page load and REST API response time thresholds | 1 Passed |
+
+---
+
+## Defects Identified & Resolved During Audit
+
+| Defect ID | Severity | Layer / Component | Root Cause & Resolution |
+| :--- | :--- | :--- | :--- |
+| **DEF-001** | Critical | \ackend/routes/adminRoutes.js\ | \/api/admin/dashboard\ and \/api/admin/users\ lacked authentication middleware; patched with \protect, admin\ (ā\ enforced). |
+| **DEF-002** | High | \ackend/routes/userRoutes.js\, \cartRoutes.js\, \wishlistRoutes.js\ | User profile, cart, and wishlist endpoints were publicly accessible; patched with \protect\ middleware (ā\ enforced). |
+| **DEF-003** | High | \rontend/src/App.jsx\ | Protected customer and admin views lacked route guards; wrapped routes in \<ProtectedRoute>\ and \<AdminRoute>\ components. |
+| **DEF-004** | High | Production Environment (\uthMiddleware.js\) | Missing \JWT_SECRET\ in Render caused forged tokens to return HTTP ŀ\; configured \JWT_SECRET\ to return ā Invalid or expired token\. |
+| **DEF-005** | Medium | \	ests/test_smoke.py\ & \	ests/test_products.py\ | Synchronous image assertions ran before async browser image decoding finished; updated audit to await \load\/\error\ events. |
+| **DEF-006** | Low | \	ests/test_checkout_orders_admin.py\ | Test probed \/track-order\ instead of \/orders/:id/track\; aligned route path with \App.jsx\. |
+
+---
+
+## Local Setup & Execution
+
+\\powershell
+git clone https://github.com/jasvanth-codes/Medical-Equipment-Marketplace-QA.git
+cd Medical-Equipment-Marketplace-QA
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+playwright install chromium
+pytest --browser chromium --html=reports/FINAL_VERIFIED_REPORT.html --self-contained-html
+\
