@@ -48,7 +48,7 @@ End-to-end UI, REST API, Security, Performance, and Responsive QA automation fra
 ## Local Setup & Execution
 
 ```powershell
-git clone [https://github.com/jasvanth-codes/Medical-Equipment-Marketplace-QA.git](https://github.com/jasvanth-codes/Medical-Equipment-Marketplace-QA.git)
+git clone https://github.com/jasvanth-codes/Medical-Equipment-Marketplace-QA.git
 cd Medical-Equipment-Marketplace-QA
 python -m venv venv
 .\venv\Scripts\Activate.ps1
@@ -57,3 +57,4 @@ playwright install chromium
 pytest --browser chromium --html=reports/FINAL_VERIFIED_REPORT.html --self-contained-html
 
 ```
+
