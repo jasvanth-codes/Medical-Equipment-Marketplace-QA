@@ -35,7 +35,9 @@ jobs:
           QA_TEST_EMAIL: ${{ secrets.QA_TEST_EMAIL }}
           QA_TEST_PASSWORD: ${{ secrets.QA_TEST_PASSWORD }}
         run: |
-          pytest --browser chromium --base-url https://medical-equipment-marketplace.netlify.app --html=reports/FINAL_VERIFIED_REPORT.html --self-contained-html
+          pytest --browser chromium --base-url https://medical-equipment-marketplace.netlify.app --html=reports/FINAL_VERIFIED_REPORT.html
+            reports/EXECUTIVE_QA_REPORT.html --self-contained-html
+          python utils/generate_executive_report.py
 
       - name: Upload HTML Test Report & Failure Screenshots
         if: always()
@@ -44,5 +46,7 @@ jobs:
           name: qa-regression-artifacts-${{ github.run_number }}
           path: |
             reports/FINAL_VERIFIED_REPORT.html
+            reports/EXECUTIVE_QA_REPORT.html
             screenshots/
           retention-days: 30
+
