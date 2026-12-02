@@ -55,3 +55,5 @@ python -m venv venv
 pip install -r requirements.txt
 playwright install chromium
 pytest --browser chromium --html=reports/FINAL_VERIFIED_REPORT.html --self-contained-html
+
+```
